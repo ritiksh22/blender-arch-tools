@@ -32,11 +32,11 @@
 
 **Interfaces:** Five standalone scripts: `apply_scale.py`, `batch_rename.py`, `cleanup_scene.py`, `camera_setup.py`, `set_cycles.py`.
 
-- [ ] Extract the scripts from the archive and identify operations that need repair.
-- [ ] Implement safe behavior for scale, rename, scene cleanup, camera setup, and Cycles configuration.
-- [ ] Run representative headless Blender checks for empty and populated scenes, repeated runs, and renderer settings.
-- [ ] Replace the README's feature and installation claims with precise usage instructions and limits.
-- [ ] Commit the design, plan, scripts, and README.
+- [x] Extract the scripts from the archive and identify operations that need repair.
+- [x] Implement safe behavior for scale, rename, scene cleanup, camera setup, and Cycles configuration.
+- [x] Run representative headless Blender checks for empty and populated scenes, repeated runs, and renderer settings.
+- [x] Replace the README's feature and installation claims with precise usage instructions and limits.
+- [x] Commit the design, plan, scripts, and README.
 
 ### Task 2: Publish
 
@@ -44,6 +44,6 @@
 
 **Interfaces:** Public GitHub repository `ritiksh22/blender-arch-tools`.
 
-- [ ] Confirm the remote has not changed since cloning.
-- [ ] Push the verified commit to `main`.
-- [ ] Read back the published files and commit.
+- [x] Confirm the remote has not changed since cloning.
+- [x] Push the verified commit to `main`.
+- [x] Read back the published files and commit.
