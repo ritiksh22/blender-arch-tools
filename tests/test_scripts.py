@@ -14,6 +14,23 @@ def run_script(name):
     runpy.run_path(str(ROOT / "scripts" / name), run_name="__main__")
 
 
+def add_generated_cube():
+    mesh = bpy.data.meshes.new("Generated base mesh")
+    obj = bpy.data.objects.new("Generated cube", mesh)
+    bpy.context.collection.objects.link(obj)
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    group = bpy.data.node_groups.new("Cube generator", "GeometryNodeTree")
+    group.interface.new_socket(name="Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    cube = group.nodes.new("GeometryNodeMeshCube")
+    output = group.nodes.new("NodeGroupOutput")
+    group.links.new(cube.outputs["Mesh"], output.inputs["Geometry"])
+    obj.modifiers.new("Generate cube", "NODES").node_group = group
+    bpy.context.view_layer.update()
+    return obj
+
+
 class ScriptTests(unittest.TestCase):
     def setUp(self):
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -60,6 +77,15 @@ class ScriptTests(unittest.TestCase):
         run_script("apply_scale.py")
         self.assertEqual(tuple(other.dimensions), original_other)
 
+    def test_apply_scale_skips_modifier_generated_mesh(self):
+        obj = add_generated_cube()
+        obj.scale = (2, 2, 2)
+        bpy.context.view_layer.update()
+        before = tuple(obj.dimensions)
+        run_script("apply_scale.py")
+        self.assertEqual(tuple(obj.dimensions), before)
+        self.assertEqual(tuple(obj.scale), (2, 2, 2))
+
     def test_cleanup_removes_only_selected_empty_mesh(self):
         empty_mesh = bpy.data.meshes.new("Empty mesh")
         selected = bpy.data.objects.new("Selected empty mesh", empty_mesh)
@@ -71,6 +97,25 @@ class ScriptTests(unittest.TestCase):
         run_script("cleanup_scene.py")
         self.assertIsNone(bpy.data.objects.get("Selected empty mesh"))
         self.assertIsNotNone(bpy.data.objects.get("Unselected empty mesh"))
+
+    def test_cleanup_preserves_modifier_generated_geometry(self):
+        obj = add_generated_cube()
+        name = obj.name
+        evaluated = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        self.assertGreater(len(evaluated.to_mesh().vertices), 0)
+        run_script("cleanup_scene.py")
+        self.assertIsNotNone(bpy.data.objects.get(name))
+
+    def test_cleanup_preserves_object_shared_with_another_scene(self):
+        mesh = bpy.data.meshes.new("Shared empty mesh")
+        obj = bpy.data.objects.new("Shared object", mesh)
+        bpy.context.collection.objects.link(obj)
+        obj.select_set(True)
+        second_scene = bpy.data.scenes.new("Second scene")
+        second_scene.collection.objects.link(obj)
+        run_script("cleanup_scene.py")
+        self.assertIsNotNone(bpy.data.objects.get("Shared object"))
+        self.assertIn("Shared object", second_scene.objects)
 
     def test_camera_setup_is_repeatable(self):
         run_script("camera_setup.py")

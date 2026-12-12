@@ -10,7 +10,7 @@ try:
     for obj in selected:
         if obj.type not in {"MESH", "CURVE", "FONT", "SURFACE", "META", "LATTICE"}:
             continue
-        if obj.library or (obj.data and obj.data.library):
+        if obj.library or (obj.data and obj.data.library) or obj.modifiers or obj.instance_type != "NONE":
             continue
         if obj.data and obj.data.users > 1:
             obj.data = obj.data.copy()
