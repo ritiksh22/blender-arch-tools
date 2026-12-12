@@ -1,12 +1,3 @@
-# Unit Conversion
+# Unit conversion
 
-SketchUp often uses Feet or Inches.
-
-Blender commonly uses Meters.
-
-Recommended workflow:
-
-1. Import the FBX.
-2. Set Blender Units to Metric.
-3. Apply Scale.
-4. Verify object dimensions.
+The maintained [unit verification guide](https://github.com/ritiksh22/sketchup-blender-workflow/blob/main/docs/Unit-Conversion.md) explains how to measure a known length and calculate a correction factor. Applying object scale does not by itself correct a unit mismatch.

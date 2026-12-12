@@ -1,17 +1,3 @@
-# Common Problems
+# Common problems
 
-## Missing Faces
-
-Reverse face orientation inside SketchUp.
-
-## Black Materials
-
-Reassign materials after import.
-
-## Wrong Scale
-
-Apply object scale after importing.
-
-## Broken Normals
-
-Recalculate normals in Blender.
+The maintained [SketchUp to Blender troubleshooting guide](https://github.com/ritiksh22/sketchup-blender-workflow/blob/main/docs/Common-Problems.md) covers scale, face orientation, textures, materials, and empty objects.
