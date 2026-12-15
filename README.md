@@ -1,23 +1,40 @@
 # Blender Arch Tools
 
-Small, open-source Blender scripts for repetitive architectural modelling and visualization tasks. This is an early-stage project for students, educators, and independent designers; it is not yet a full architectural add-on.
+Open-source Blender tools for architectural modelling and visualization. The add-on joins room creation, geometry checks, and an object schedule in one 3D View panel. Five standalone scripts remain available for smaller tasks. The project is aimed at students, educators, and independent designers.
 
 ## Requirements
 
 - Blender 4.3.x (tested with 4.3.2)
-- A saved copy of your `.blend` file before running scripts that change objects
+- A saved copy of your `.blend` file before changing a project
 
-## Run a script
+## Install the add-on
 
-1. Clone this repository or download its source files.
-2. Open your model in Blender and switch to **Object Mode**.
-3. Select the objects you want to change, when the script calls for a selection.
-4. In the **Scripting** workspace, open a file from [`scripts/`](scripts/) and click **Run Script**.
-5. Read the result in Blender's system console. Save your model after checking the result.
+1. Download [`blender_arch_tools-0.2.0.zip`](releases/blender_arch_tools-0.2.0.zip). Use this add-on ZIP; the older `blender-arch-tools.zip` at the repository root is a historical scripts snapshot.
+2. In Blender Preferences, choose **Install from Disk** from the Add-ons or Get Extensions area and select the ZIP.
+3. Enable **Blender Arch Tools** in the Add-ons list.
+4. In the 3D View, press `N` and open the **Arch Tools** sidebar tab. Use **Object Mode** for its operators.
 
-The scripts run individually; they do not need installation as an add-on. The tracked `blender-arch-tools.zip` is an older snapshot. Use the `scripts/` directory for the current version.
+The add-on uses Blender's bundled Python and needs no external packages. Source lives in [`blender_arch_tools/`](blender_arch_tools/).
 
-## Available scripts
+## Add-on workflow
+
+### Create Room Shell
+
+**Create Room Shell** opens a dimension dialog. Width and depth are *outer* dimensions in Blender units (BU). The default room is 6 × 5 BU, with 3 BU high walls, 0.2 BU wall thickness, a centered 0.9 × 2.1 BU opening on the front (negative Y) wall, and a 0.15 BU floor slab. The room starts at the 3D cursor.
+
+The operator creates a new collection with a root Empty and seven closed mesh parts: floor slab, two side walls, a back wall, and three front wall pieces around the opening. It selects the root so the other tools can work on the entire room. Invalid dimensions are rejected before any scene objects are added. The opening is empty space; the add-on does not create a door. Use Blender's **Adjust Last Operation** panel immediately after creation to change parameters; generated rooms do not update automatically later.
+
+### Audit Selected Geometry
+
+Select mesh objects or a parent such as the generated room root, then click **Audit Selected Geometry**. The add-on inspects selected meshes and mesh descendants once each. It checks evaluated geometry for empty meshes, loose vertices, non-manifold edges, and zero-area faces, and checks object scale for unapplied values. It creates a new **Arch Tools Audit** Text datablock each time; open it in Blender's Text Editor to read the findings. The audit does not edit meshes. An open architectural surface may intentionally have boundary edges, so review findings in context.
+
+### Export Object Schedule
+
+Select meshes or a parent and click **Export Object Schedule**. Choose a CSV file path. Each row contains the object name, generated architecture role if present, evaluated world-aligned bounding box width/depth/height in **Blender units**, and material names. Parent transforms and modifiers are included in the measured bounds. A rotated element may have a larger axis-aligned box than its own dimensions. This CSV is an object inventory; it does not calculate floor area, material quantities, volume, or cost.
+
+## Standalone scripts
+
+To run a script without installing the add-on, open a `.py` file from [`scripts/`](scripts/) in Blender's **Scripting** workspace, switch to Object Mode, select any target objects, and click **Run Script**. Read the result in Blender's system console.
 
 | Script | What it does | Scope |
 | --- | --- | --- |
@@ -29,22 +46,21 @@ The scripts run individually; they do not need installation as an add-on. The tr
 
 ## Verify
 
-The integration checks run inside Blender and use temporary test scenes:
+The integration checks run in background Blender using temporary test scenes:
 
 ```sh
+blender -b --python-exit-code 1 --python tests/test_addon.py
 blender -b --python-exit-code 1 --python tests/test_scripts.py
 ```
 
-## Related guide
+## Related guide and roadmap
 
-See [SketchUp to Blender Workflow](https://github.com/ritiksh22/sketchup-blender-workflow) for model transfer and troubleshooting notes. These scripts are optional after import.
+See [SketchUp to Blender Workflow](https://github.com/ritiksh22/sketchup-blender-workflow) for model transfer and troubleshooting. The add-on can audit and inventory imported meshes after their scale and materials are verified.
 
-## Roadmap
-
-Geometry validation, drawing generation, material management, and more parametric tools are future goals. They are not implemented yet.
+Construction drawings, BIM semantics, editable room parameters after creation, and cost estimation are future work. They are not implemented yet.
 
 ## Contributing
 
-Bug reports and focused pull requests are welcome. Please include your Blender version, a minimal example scene or reproduction steps, and the expected result. Do not include private client models or licensed assets without permission.
+Bug reports and focused pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, and contribution ideas. Do not include private client models or licensed assets without permission.
 
 Licensed under [MIT](LICENSE).

@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a reproducible problem in the add-on or standalone scripts
+title: "Bug: "
+labels: [bug]
+body:
+  - type: input
+    id: blender_version
+    attributes:
+      label: Blender version
+      placeholder: "4.3.2"
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Tool or script
+      placeholder: "Create Room Shell"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include a small sample scene if you have permission to share it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
