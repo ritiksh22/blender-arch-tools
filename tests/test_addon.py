@@ -40,7 +40,7 @@ def world_bounds(obj):
     )
 
 
-def generated_cube():
+def generated_cube(material=None):
     mesh = bpy.data.meshes.new("Empty base")
     obj = bpy.data.objects.new("Generated cube", mesh)
     bpy.context.collection.objects.link(obj)
@@ -48,7 +48,13 @@ def generated_cube():
     group.interface.new_socket(name="Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
     cube = group.nodes.new("GeometryNodeMeshCube")
     output = group.nodes.new("NodeGroupOutput")
-    group.links.new(cube.outputs["Mesh"], output.inputs["Geometry"])
+    if material is None:
+        group.links.new(cube.outputs["Mesh"], output.inputs["Geometry"])
+    else:
+        assign = group.nodes.new("GeometryNodeSetMaterial")
+        assign.inputs["Material"].default_value = material
+        group.links.new(cube.outputs["Mesh"], assign.inputs["Geometry"])
+        group.links.new(assign.outputs["Geometry"], output.inputs["Geometry"])
     obj.modifiers.new("Geometry Nodes", "NODES").node_group = group
     bpy.context.view_layer.update()
     return obj
@@ -128,6 +134,26 @@ class AddonTests(unittest.TestCase):
         issues = inspect_object(obj, bpy.context.evaluated_depsgraph_get())
         self.assertNotIn("empty evaluated mesh", issues)
 
+    def test_audit_keeps_small_nonzero_faces_distinct_from_zero_area(self):
+        from blender_arch_tools.audit import inspect_object
+
+        mesh = bpy.data.meshes.new("Tiny triangle")
+        mesh.from_pydata([(0, 0, 0), (1e-5, 0, 0), (0, 1e-5, 0)], [], [(0, 1, 2)])
+        obj = bpy.data.objects.new("Tiny face", mesh)
+        bpy.context.collection.objects.link(obj)
+        issues = inspect_object(obj, bpy.context.evaluated_depsgraph_get())
+        self.assertNotIn("zero-area faces: 1", issues)
+
+    def test_audit_reports_truly_zero_area_face(self):
+        from blender_arch_tools.audit import inspect_object
+
+        mesh = bpy.data.meshes.new("Collinear triangle")
+        mesh.from_pydata([(0, 0, 0), (1, 0, 0), (2, 0, 0)], [], [(0, 1, 2)])
+        obj = bpy.data.objects.new("Flat face", mesh)
+        bpy.context.collection.objects.link(obj)
+        issues = inspect_object(obj, bpy.context.evaluated_depsgraph_get())
+        self.assertIn("zero-area faces: 1", issues)
+
     def test_audit_writes_new_text_without_overwriting_notes(self):
         from blender_arch_tools.audit import write_report
 
@@ -167,6 +193,14 @@ class AddonTests(unittest.TestCase):
         row = schedule_rows([cube], bpy.context.evaluated_depsgraph_get())[0]
         self.assertAlmostEqual(row["width_bu"], 8.0)
 
+    def test_schedule_includes_geometry_nodes_material(self):
+        from blender_arch_tools.schedule import schedule_rows
+
+        material = bpy.data.materials.new("Concrete")
+        obj = generated_cube(material)
+        row = schedule_rows([obj], bpy.context.evaluated_depsgraph_get())[0]
+        self.assertEqual(row["materials"], "Concrete")
+
     def test_schedule_csv_quotes_object_names(self):
         from blender_arch_tools.schedule import write_csv
 
@@ -199,6 +233,20 @@ class AddonTests(unittest.TestCase):
                 self.assertEqual(bpy.ops.arch_tools.export_schedule(filepath=str(path)), {"FINISHED"})
                 with path.open(newline="", encoding="utf-8") as file:
                     self.assertEqual(len(list(csv.DictReader(file))), 7)
+        finally:
+            addon.unregister()
+
+    def test_operators_reject_empty_selection_without_output(self):
+        import blender_arch_tools as addon
+
+        addon.register()
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "empty.csv"
+                self.assertEqual(bpy.ops.arch_tools.audit(), {"CANCELLED"})
+                self.assertEqual(bpy.ops.arch_tools.export_schedule(filepath=str(path)), {"CANCELLED"})
+                self.assertFalse(path.exists())
+            self.assertEqual(len(bpy.data.texts), 0)
         finally:
             addon.unregister()
 

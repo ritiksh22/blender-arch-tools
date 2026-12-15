@@ -18,6 +18,7 @@ def schedule_rows(objects, depsgraph):
         evaluated = obj.evaluated_get(depsgraph)
         mesh = evaluated.to_mesh()
         try:
+            materials = ";".join(dict.fromkeys(material.name for material in mesh.materials if material))
             if mesh.vertices:
                 points = [evaluated.matrix_world @ Vector(corner) for corner in evaluated.bound_box]
                 dimensions = [max(point[axis] for point in points) - min(point[axis] for point in points) for axis in range(3)]
@@ -31,7 +32,7 @@ def schedule_rows(objects, depsgraph):
             "width_bu": dimensions[0],
             "depth_bu": dimensions[1],
             "height_bu": dimensions[2],
-            "materials": ";".join(slot.material.name for slot in obj.material_slots if slot.material),
+            "materials": materials,
         })
     return rows
 

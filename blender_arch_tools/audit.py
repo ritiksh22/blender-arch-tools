@@ -21,7 +21,7 @@ def inspect_object(obj, depsgraph):
                 editable.from_mesh(mesh)
                 loose = sum(not vertex.link_edges for vertex in editable.verts)
                 non_manifold = sum(not edge.is_manifold for edge in editable.edges)
-                zero_area = sum(face.calc_area() <= 1e-9 for face in editable.faces)
+                zero_area = sum(face.calc_area() == 0.0 for face in editable.faces)
                 if loose:
                     issues.append(f"loose vertices: {loose}")
                 if non_manifold:
