@@ -32,9 +32,9 @@
 
 **Interface:** `create_room(scene, location, width, depth, height, wall_thickness, door_width, door_height, slab_thickness) -> bpy.types.Object`.
 
-- [ ] Write and run failing Blender tests for room part count, outer bounds, centered door gap, and invalid dimensions.
-- [ ] Build closed box meshes and add them under a new root and collection.
-- [ ] Run the tests until they pass.
+- [x] Write and run failing Blender tests for room part count, outer bounds, centered door gap, and invalid dimensions.
+- [x] Build closed box meshes and add them under a new root and collection.
+- [x] Run the tests until they pass.
 
 ### Task 2: Geometry audit and selection
 
@@ -42,9 +42,9 @@
 
 **Interfaces:** `mesh_objects_from_selection(selected) -> list`; `inspect_object(obj, depsgraph) -> list[str]`; `write_report(objects, depsgraph) -> bpy.types.Text`.
 
-- [ ] Write and run failing tests for root selection, empty evaluated geometry, open edges, and unapplied scale.
-- [ ] Implement read-only inspection and new Text report creation.
-- [ ] Run the tests until they pass.
+- [x] Write and run failing tests for root selection, empty evaluated geometry, open edges, and unapplied scale.
+- [x] Implement read-only inspection and new Text report creation.
+- [x] Run the tests until they pass.
 
 ### Task 3: Schedule and interface
 
@@ -52,8 +52,8 @@
 
 **Interfaces:** `schedule_rows(objects, depsgraph) -> list[dict]`; `write_csv(filepath, rows) -> None`; Blender operators `arch_tools.make_room`, `arch_tools.audit`, `arch_tools.export_schedule`.
 
-- [ ] Write and run failing tests for CSV escaping, dimensions, root selection, and operator registration.
-- [ ] Implement CSV output and Sidebar operators/panel.
-- [ ] Document installation, workflow, safety, and limitations.
-- [ ] Run all Blender tests and check Markdown links.
+- [x] Write and run failing tests for CSV escaping, dimensions, root selection, and operator registration.
+- [x] Implement CSV output and Sidebar operators/panel.
+- [x] Document installation, workflow, safety, and limitations.
+- [x] Run all Blender tests and check Markdown links.
 - [ ] Commit on a feature branch, review the diff, and publish verified changes.
