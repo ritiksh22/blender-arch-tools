@@ -45,5 +45,5 @@
 **Interfaces:** Public GitHub repository `ritiksh22/blender-arch-tools`.
 
 - [x] Confirm the remote has not changed since cloning.
-- [ ] Push the verified commit to `main` (blocked: GitHub returned HTTP 403).
-- [ ] Read back the published files and commit.
+- [x] Push the verified commit to `main`.
+- [x] Read back the published files and commit.
