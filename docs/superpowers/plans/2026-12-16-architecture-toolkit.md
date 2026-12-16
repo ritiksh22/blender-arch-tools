@@ -56,4 +56,4 @@
 - [x] Implement CSV output and Sidebar operators/panel.
 - [x] Document installation, workflow, safety, and limitations.
 - [x] Run all Blender tests and check Markdown links.
-- [ ] Commit on a feature branch, review the diff, and publish verified changes.
+- [x] Commit on a feature branch, review the diff, and publish verified changes.
