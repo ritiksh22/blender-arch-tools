@@ -53,9 +53,11 @@ blender -b --python-exit-code 1 --python tests/test_addon.py
 blender -b --python-exit-code 1 --python tests/test_scripts.py
 ```
 
-## Related guide and roadmap
+## Related projects and roadmap
 
-See [SketchUp to Blender Workflow](https://github.com/ritiksh22/sketchup-blender-workflow) for model transfer and troubleshooting. The add-on can audit and inventory imported meshes after their scale and materials are verified.
+- [SketchUp to Blender Workflow](https://github.com/ritiksh22/sketchup-blender-workflow) covers model transfer and troubleshooting. This add-on can audit and inventory imported meshes after their scale and materials are verified.
+- [Arch Plan Kit](https://github.com/ritiksh22/arch-plan-kit) checks simple 2D room-plan JSON and renders SVG previews without Blender. It does not import plans into this add-on.
+- [Blender Scene Check](https://github.com/ritiksh22/blender-scene-check) produces JSON model QA reports for automated Blender runs. It is separate from the in-editor audit here.
 
 Construction drawings, BIM semantics, editable room parameters after creation, and cost estimation are future work. They are not implemented yet.
 
